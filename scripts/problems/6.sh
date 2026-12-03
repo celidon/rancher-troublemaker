@@ -2,7 +2,8 @@
 #Bad CA replacement
 
 MainDir=asdf
-RKC=$MainDir/tf/aws/kube_config_server.yaml
+PROVIDER=asdf
+RKC=$MainDir/tf/$PROVIDER/kube_config_server.yaml
 RANCHER_URL=$(grep url $MainDir/connection_info | cut -d'"' -f2 | cut -d/ -f3)
 
 #openssl commands

@@ -1,8 +1,9 @@
 #!/bin/bash
 
 MainDir=asdf
+SSHUSER=asdf
 IP=$(grep workload_node_ip $MainDir/connection_info | cut -d'"' -f2)
-SSH="ssh ec2-user@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
+SSH="ssh $SSHUSER@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'

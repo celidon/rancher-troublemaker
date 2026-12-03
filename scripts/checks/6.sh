@@ -1,9 +1,11 @@
 #!/bin/bash
 
 MainDir=asdf
-RKC=$MainDir/tf/aws/kube_config_server.yaml
+PROVIDER=asdf
+SSHUSHER=asdf
+RKC=$MainDir/tf/$PROVIDER/kube_config_server.yaml
 IP=$(grep workload_node_ip $MainDir/connection_info | cut -d'"' -f2)
-SSH="ssh ec2-user@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
+SSH="ssh $SSHUSER@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
 RANCHER_URL=$(grep url $MainDir/connection_info | cut -d'"' -f2 | cut -d/ -f3)
 CA_CHECKSUM=
 

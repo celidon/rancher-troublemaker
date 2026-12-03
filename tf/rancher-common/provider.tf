@@ -10,7 +10,7 @@ terraform {
     }
     rancher2 = {
       source  = "rancher/rancher2"
-      version = "8.3.1"
+      version = "14.1.0"
     }
     ssh = {
       source  = "loafoe/ssh"

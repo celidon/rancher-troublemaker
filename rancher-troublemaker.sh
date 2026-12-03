@@ -5,17 +5,6 @@ grep -rl 'MainDir=' $MainDir/scripts | xargs sed -i "s|MainDir=.*$|MainDir=$Main
 
 MAX_PROBLEM=$(ls -1 $MainDir/scripts/problems | wc -l)
 
-#Check for AWS creds
-if [ -z $AWS_ACCESS_KEY_ID ] || [ -z $AWS_SECRET_ACCESS_KEY ]; then
-  if [ -s $MainDir/aws_creds.env ]; then
-    export $(egrep -v "(^#.*|^$)" aws_creds.env | xargs)
-  fi  
-  if [ -z $AWS_ACCESS_KEY_ID ] || [ -z $AWS_SECRET_ACCESS_KEY ]; then
-    echo "Please export your AWS credentials or save them in aws_creds.env"
-    exit 1
-  fi
-fi
-
 #Check for terraform or opentofu
 TFCMD=$(command -v tofu || command -v terraform)
 if [ -z $TFCMD ]; then
@@ -72,10 +61,51 @@ elif ( [ $problem != "A" ] && [[ ! "$problem" =~ ^[0-9]+$ ]] ) || ( [[ "$problem
     exit 1
 fi
 
+while true; do
+  read -rp $'Please choose where you would like your lab built from one of the following: aws do\n' PROVIDER
+  case $PROVIDER in
+    aws)
+      #Check for AWS creds
+      if [ -z $AWS_ACCESS_KEY_ID ] || [ -z $AWS_SECRET_ACCESS_KEY ]; then
+        if [ -s $MainDir/aws_creds.env ]; then
+          export $(egrep -v "(^#.*|^$)" aws_creds.env | xargs)
+        fi  
+        if [ -z $AWS_ACCESS_KEY_ID ] || [ -z $AWS_SECRET_ACCESS_KEY ]; then
+          echo "Please export your AWS credentials or save them in aws_creds.env"
+          exit 1
+        fi
+      fi
+      grep -rl 'SSHUSER' $MainDir/scripts | xargs sed -i "s|SSHUSER=.*$|SSHUSER=ec2-user|"
+      break
+      ;;
+    do)
+      #Check for DO creds
+      if [ -z $DIGITALOCEAN_TOKEN ] && [ -z $DIGITALOCEAN_ACCESS_TOKEN ]; then
+        if [ -s $MainDir/do_creds.env ]; then
+          export $(egrep -v "(^#.*|^$)" do.env | xargs)
+        fi  
+        if [ -z $DIGITALOCEAN_TOKEN ] && [ -z $DIGITALOCEAN_ACCESS_TOKEN ]; then
+          echo "Please export your DigitalOcean credentials or save them in do_creds.env"
+          exit 1
+        fi
+      fi
+      grep -rl 'SSHUSER' $MainDir/scripts | xargs sed -i "s|SSHUSER=.*$|SSHUSER=root|"
+      break
+      ;;
+    *)
+      echo "Invalid option. Please try again."
+      ;;
+    esac
+done
+
+grep -rl 'PROVIDER' $MainDir/scripts | xargs sed -i "s|PROVIDER=.*$|PROVIDER=$PROVIDER|"
+sed -i "s|PROVIDER=.*$|PROVIDER=$PROVIDER|" $MainDir/cleanup.sh
+
+export TF_VAR_prefix="$USER-troublemaker"
 COUNT=0
-echo "Building lab environment. This might take some time."
-cd $MainDir/tf/aws
-$TFCMD init >/dev/null
+echo "Building lab environment in $PROVIDER. This might take some time."
+cd $MainDir/tf/$PROVIDER
+$TFCMD init -upgrade >/dev/null
 until $TFCMD apply --auto-approve &> /dev/null; do
   echo "Still building environment..."
   COUNT=$(( $COUNT + 1 ))
@@ -90,12 +120,12 @@ $TFCMD output > $MainDir/connection_info
 cd $MainDir
 echo "Initial Rancher Password: mwCHPvFr3xeT" >> $MainDir/connection_info
 echo "SSH Key: $MainDir/id_rsa" >> $MainDir/connection_info
-cp $MainDir/tf/aws/id_rsa $MainDir/
+cp $MainDir/tf/$PROVIDER/id_rsa $MainDir/
 
 echo "Giving downstream time to come up"
 sleep 60
 COUNT=0
-until kubectl --kubeconfig=$MainDir/tf/aws/kube_config_workload.yaml get nodes &>/dev/null; do
+until kubectl --kubeconfig=$MainDir/tf/$PROVIDER/kube_config_workload.yaml get nodes &>/dev/null; do
   echo "Still waiting on downstream"
   COUNT=$(( $COUNT + 1 ))
   if [ $COUNT -eq 10 ]; then

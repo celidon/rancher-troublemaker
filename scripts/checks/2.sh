@@ -1,13 +1,14 @@
 #!/bin/bash
 
 MainDir=asdf
-RKC=$MainDir/tf/aws/kube_config_server.yaml
+PROVIDER=asdf
+RKC=$MainDir/tf/$PROVIDER/kube_config_server.yaml
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 
 PW=
-USER=
+USER=user-x56gh
 
 PWcurrent=$(kubectl --kubeconfig $RKC get users -oyaml | grep -B10 "username: admin" | grep password | cut -d: -f2 | tr -d " ")
 USERcurrent=$(kubectl --kubeconfig $RKC get users -oyaml | grep -B10 "username: admin" | grep " name:" | cut -d: -f2 | tr -d " ")

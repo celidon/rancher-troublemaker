@@ -2,9 +2,11 @@
 #Disk pressure
 
 MainDir=asdf
-WKC=$MainDir/tf/aws/kube_config_workload.yaml
+PROVIDER=asdf
+SSHUSER=asdf
+WKC=$MainDir/tf/$PROVIDER/kube_config_workload.yaml
 IP=$(grep workload_node_ip $MainDir/connection_info | cut -d'"' -f2)
-SSH="ssh ec2-user@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
+SSH="ssh $SSHUSER@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
 
 $SSH touch /tmp/test
 $SSH 'cat > test.sh' <<< 'while true; do if [ $(df --output=pcent / | tail -1 | cut -d% -f1) -lt 95 ]; then if [ -f /tmp/test ]; then rm /tmp/test; fallocate -l $(( $( stat -f --printf="%a * %s" / ) / 100 * 95 )) /tmp/test; else exit; fi; sleep 10; fi; done'

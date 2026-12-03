@@ -2,7 +2,8 @@
 #High Requests
 
 MainDir=asdf
-RKC=$MainDir/tf/aws/kube_config_server.yaml
+PROVIDER=asdf
+RKC=$MainDir/tf/$PROVIDER/kube_config_server.yaml
 
 helm --kubeconfig $RKC get values -n cattle-system rancher 2>/dev/null > values.yaml
 cat >> values.yaml << EOF

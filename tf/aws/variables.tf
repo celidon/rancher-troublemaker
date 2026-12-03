@@ -57,7 +57,7 @@ variable "workload_kubernetes_version" {
 variable "cert_manager_version" {
   type        = string
   description = "Version of cert-manager to install alongside Rancher (format: 0.0.0)"
-  default     = "1.19.0"
+  default     = "1.21.0"
 }
 
 variable "rancher_version" {

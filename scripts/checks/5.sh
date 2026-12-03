@@ -1,8 +1,9 @@
 #!/bin/bash
 
 MainDir=asdf
+PROVIDER=asdf
 RANCHER_URL=$(grep url $MainDir/connection_info | cut -d'"' -f2)
-RKC=$MainDir/tf/aws/kube_config_server.yaml
+RKC=$MainDir/tf/$PROVIDER/kube_config_server.yaml
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

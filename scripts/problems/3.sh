@@ -2,8 +2,9 @@
 #RKE2 Downstream uninstalled
 
 MainDir=asdf
+SSHUSER=asdf
 IP=$(grep workload_node_ip $MainDir/connection_info | cut -d'"' -f2)
-SSH="ssh ec2-user@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
+SSH="ssh $SSHUSER@$IP -i $MainDir/id_rsa -o StrictHostKeyChecking=no -C sudo"
 
 until [ "$SSH /var/lib/rancher/rke2/bin/kubectl --kubeconfig=/etc/rancher/rke2/rke2.yaml apply -f https://raw.githubusercontent.com/skynet86/hello-world-k8s/refs/heads/master/hello-world.yaml &> /dev/null" ]; do
   sleep 10

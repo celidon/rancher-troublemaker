@@ -4,7 +4,8 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 MainDir=asdf
-WKC=$MainDir/tf/aws/kube_config_workload.yaml
+PROVIDER=asdf
+WKC=$MainDir/tf/$PROVIDER/kube_config_workload.yaml
 
 IP=$(grep workload_node_ip connection_info | cut -d'"' -f2)
 STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "app.$IP.nip.io")

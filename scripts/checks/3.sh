@@ -4,11 +4,11 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 MainDir=asdf
-
+SSHUSER=asdf
 SNAPSHOT=
 
 IP=$(grep workload_node_ip connection_info | cut -d'"' -f2)
-SSH="ssh ec2-user@$IP -i ./id_rsa -o StrictHostKeyChecking=no -C sudo"
+SSH="ssh $SSHUSER@$IP -i ./id_rsa -o StrictHostKeyChecking=no -C sudo"
 
 if $SSH which rke2 &>/dev/null; then
   echo -e "$GREEN [PASS]$NC RKE2 is installed"

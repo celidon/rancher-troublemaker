@@ -2,8 +2,9 @@
 #Web-app down
 
 MainDir=asdf
+PROVIDER=asdf
 IP=$(grep workload_node_ip $MainDir/connection_info | cut -d'"' -f2)
-WKC=$MainDir/tf/aws/kube_config_workload.yaml
+WKC=$MainDir/tf/$PROVIDER/kube_config_workload.yaml
 
 kubectl --kubeconfig $WKC taint nodes --all appworks=false:NoSchedule &>/dev/null
 kubectl --kubeconfig $WKC apply -f - <<EOF &>/dev/null
