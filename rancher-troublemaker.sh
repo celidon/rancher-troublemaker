@@ -62,7 +62,7 @@ elif ( [ $problem != "A" ] && [[ ! "$problem" =~ ^[0-9]+$ ]] ) || ( [[ "$problem
 fi
 
 while true; do
-  read -rp $'Please choose where you would like your lab built from one of the following: aws do\n' PROVIDER
+  read -rp $'Please choose where you would like your lab built from one of the following: aws do kvm\n' PROVIDER
   case $PROVIDER in
     aws)
       #Check for AWS creds
@@ -89,6 +89,15 @@ while true; do
           exit 1
         fi
       fi
+      grep -rl 'SSHUSER' $MainDir/scripts | xargs sed -i "s|SSHUSER=.*$|SSHUSER=root|"
+      break
+      ;;
+    kvm)
+      virsh version &> /dev/null || { echo "Ensure libvirtd/virtqemud is running and user '$USER' is in the 'libvirt' group."; exit 1; } 
+      read -rp $'Please specifiy the libvirt URI you want to use [qemu:///system]\n' TF_VAR_libvirt_uri 
+      TF_VAR_libvirt_uri="${TF_VAR_libvirt_uri:-qemu:///system}"
+      virsh -c $TF_VAR_libvirt_uri version &>/dev/null || { echo "Error: Cannot connect to $TF_VAR_libvirt_uri. Ensure libvirtd/virtqemud is running and user '$USER' is in the 'libvirt' group."; exit 1; }
+      export TF_VAR_libvirt_uri=$TF_VAR_libvirt_uri
       grep -rl 'SSHUSER' $MainDir/scripts | xargs sed -i "s|SSHUSER=.*$|SSHUSER=root|"
       break
       ;;
